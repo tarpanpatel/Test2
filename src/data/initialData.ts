@@ -8,7 +8,9 @@ import {
   PettyCashEntry,
   StaffMember,
   AttendanceRecord,
-  AuditLog
+  AuditLog,
+  UserAccount,
+  PayeeEntity
 } from '../types';
 
 export const INITIAL_GUESTS: Guest[] = [
@@ -375,22 +377,66 @@ export const INITIAL_PETTY_CASH: PettyCashEntry[] = [
 ];
 
 export const INITIAL_STAFF: StaffMember[] = [
-  { id: 'st-7', name: 'Tarpan Patel', role: 'Manager', phone: '+91 98281 36850', monthlySalary: 50000, status: 'Active' },
-  { id: 'st-8', name: 'Kamlesh', role: 'Farm Supervisor', phone: '+91 98281 12020', monthlySalary: 25000, status: 'Active' },
-  { id: 'st-11', name: 'Rohit', role: 'Manager', phone: '+91 98281 11111', monthlySalary: 35000, status: 'Active' },
-  { id: 'st-13', name: 'Subrata', role: 'Chef', phone: '+91 98281 13131', monthlySalary: 30000, status: 'Active' },
-  { id: 'st-12', name: 'Abhijiet', role: 'Kitchen Assistant', phone: '+91 98281 12121', monthlySalary: 22000, status: 'Active' },
-  { id: 'st-19', name: 'Kinkar Sarkar', role: 'Housekeeping', phone: '+91 98281 19191', monthlySalary: 18000, status: 'Active' },
-  { id: 'st-20', name: 'Pranay', role: 'Housekeeping', phone: '+91 98281 20202', monthlySalary: 18000, status: 'Active' }
+  { id: 'st-1', name: 'Abhijiet', role: 'Kitchen Assistant', phone: '+91 98281 12121', monthlySalary: 22000, status: 'Active' },
+  { id: 'st-2', name: 'Ashish Mandal', role: 'Chef', phone: '+91 98281 14141', monthlySalary: 32000, status: 'Active' },
+  { id: 'st-3', name: 'Kamlesh', role: 'Farm Supervisor', phone: '+91 98281 12020', monthlySalary: 25000, status: 'Active' },
+  { id: 'st-4', name: 'Kinkar Sarkar', role: 'Housekeeping', phone: '+91 98281 19191', monthlySalary: 18000, status: 'Active' },
+  { id: 'st-5', name: 'Pranay', role: 'Housekeeping', phone: '+91 98281 20202', monthlySalary: 18000, status: 'Active' },
+  { id: 'st-6', name: 'Ramesh', role: 'Housekeeping', phone: '+91 98281 21212', monthlySalary: 18000, status: 'Active' },
+  { id: 'st-7', name: 'Rana Das', role: 'Kitchen Assistant', phone: '+91 98281 22222', monthlySalary: 20000, status: 'Active' },
+  { id: 'st-8', name: 'Rohit', role: 'Manager', phone: '+91 98281 11111', monthlySalary: 35000, status: 'Active' },
+  { id: 'st-9', name: 'Samar Sil', role: 'Housekeeping', phone: '+91 98281 23232', monthlySalary: 18000, status: 'Active' },
+  { id: 'st-10', name: 'Subrata', role: 'Chef', phone: '+91 98281 13131', monthlySalary: 30000, status: 'Active' },
+  { id: 'st-11', name: 'Tarpan', role: 'Manager', phone: '+91 98281 36850', monthlySalary: 50000, status: 'Active' }
 ];
 
 export const INITIAL_ATTENDANCE: AttendanceRecord[] = [
-  { id: 'att-1', date: '2026-07-23', staffId: 'st-7', staffName: 'Tarpan Patel', status: 'Present' },
-  { id: 'att-2', date: '2026-07-23', staffId: 'st-8', staffName: 'Kamlesh', status: 'Present' },
-  { id: 'att-3', date: '2026-07-23', staffId: 'st-11', staffName: 'Rohit', status: 'Present' },
-  { id: 'att-4', date: '2026-07-23', staffId: 'st-13', staffName: 'Subrata', status: 'Present' },
-  { id: 'att-5', date: '2026-07-23', staffId: 'st-12', staffName: 'Abhijiet', status: 'Present' },
-  { id: 'att-6', date: '2026-07-23', staffId: 'st-19', staffName: 'Kinkar Sarkar', status: 'Present' }
+  // Ashish Mandal
+  { id: 'att-1', date: '2026-07-10', staffId: 'st-2', staffName: 'Ashish Mandal', status: 'Present' },
+  { id: 'att-2', date: '2026-07-11', staffId: 'st-2', staffName: 'Ashish Mandal', status: 'Present' },
+  { id: 'att-3', date: '2026-07-12', staffId: 'st-2', staffName: 'Ashish Mandal', status: 'Present' },
+  // Kamlesh
+  { id: 'att-4', date: '2026-07-10', staffId: 'st-3', staffName: 'Kamlesh', status: 'Present' },
+  { id: 'att-5', date: '2026-07-11', staffId: 'st-3', staffName: 'Kamlesh', status: 'Present' },
+  // Kinkar Sarkar
+  { id: 'att-6', date: '2026-07-11', staffId: 'st-4', staffName: 'Kinkar Sarkar', status: 'Present' },
+  // Pranay
+  { id: 'att-7', date: '2026-07-11', staffId: 'st-5', staffName: 'Pranay', status: 'Present' },
+  // Ramesh
+  { id: 'att-8', date: '2026-07-11', staffId: 'st-6', staffName: 'Ramesh', status: 'Present' },
+  // Rana Das
+  { id: 'att-9', date: '2026-07-11', staffId: 'st-7', staffName: 'Rana Das', status: 'Present' },
+  // Rohit
+  { id: 'att-10', date: '2026-07-04', staffId: 'st-8', staffName: 'Rohit', status: 'Half Day' },
+  { id: 'att-11', date: '2026-07-16', staffId: 'st-8', staffName: 'Rohit', status: 'Half Day' },
+  // Subrata
+  { id: 'att-12', date: '2026-07-17', staffId: 'st-10', staffName: 'Subrata', status: 'Absent' },
+  { id: 'att-13', date: '2026-07-18', staffId: 'st-10', staffName: 'Subrata', status: 'Absent' },
+  { id: 'att-14', date: '2026-07-19', staffId: 'st-10', staffName: 'Subrata', status: 'Absent' },
+  { id: 'att-15', date: '2026-07-20', staffId: 'st-10', staffName: 'Subrata', status: 'Absent' },
+  // Tarpan
+  { id: 'att-16', date: '2026-07-10', staffId: 'st-11', staffName: 'Tarpan', status: 'Half Day' },
+  { id: 'att-17', date: '2026-07-11', staffId: 'st-11', staffName: 'Tarpan', status: 'Half Day' }
+];
+
+export const INITIAL_USER_ACCOUNTS: UserAccount[] = [
+  { id: 'usr-1', username: 'Abhijiet', role: 'Staff Kitchen', passcodePin: '1234', isFinancialHandler: false, status: 'Active' },
+  { id: 'usr-2', username: 'Ashish Mandal', role: 'Staff', passcodePin: '1234', isFinancialHandler: false, status: 'Active' },
+  { id: 'usr-3', username: 'Kamlesh', role: 'Staff', passcodePin: '1234', isFinancialHandler: true, status: 'Active' },
+  { id: 'usr-4', username: 'Kinkar Sarkar', role: 'Staff', passcodePin: '1234', isFinancialHandler: false, status: 'Active' },
+  { id: 'usr-5', username: 'Pranay', role: 'Staff', passcodePin: '1234', isFinancialHandler: false, status: 'Active' },
+  { id: 'usr-6', username: 'Ramesh', role: 'Staff', passcodePin: '1234', isFinancialHandler: false, status: 'Active' },
+  { id: 'usr-7', username: 'Rana Das', role: 'Staff', passcodePin: '1234', isFinancialHandler: false, status: 'Active' },
+  { id: 'usr-8', username: 'Rohit', role: 'Admin', passcodePin: '1234', isFinancialHandler: true, status: 'Active' },
+  { id: 'usr-9', username: 'Samar Sil', role: 'Staff', passcodePin: '1234', isFinancialHandler: false, status: 'Active' },
+  { id: 'usr-10', username: 'Subrata', role: 'Admin', passcodePin: '1234', isFinancialHandler: false, status: 'Active' },
+  { id: 'usr-11', username: 'Tarpan', role: 'Super Admin', passcodePin: '9828', isFinancialHandler: true, qrCodeUrl: 'https://images.unsplash.com/photo-1628155930542-3c7a64e2c833?auto=format&fit=crop&w=300&q=80', status: 'Active' }
+];
+
+export const INITIAL_PAYEES: PayeeEntity[] = [
+  { id: 'pay-1', name: 'Disposable Shop', type: 'Vendor' },
+  { id: 'pay-2', name: 'Nandkishore', type: 'Third Party', qrCodeUrl: 'https://images.unsplash.com/photo-1628155930542-3c7a64e2c833?auto=format&fit=crop&w=300&q=80' },
+  { id: 'pay-3', name: 'Raju', type: 'Vendor' }
 ];
 
 export const INITIAL_AUDIT_LOGS: AuditLog[] = [

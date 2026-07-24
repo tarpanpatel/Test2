@@ -8,7 +8,9 @@ import {
   ShoppingBag,
   X,
   Boxes,
-  AlertCircle
+  AlertCircle,
+  Upload,
+  Image as ImageIcon
 } from 'lucide-react';
 import { Guest, Order, OrderItem, MenuItem, Requisition } from '../types';
 
@@ -46,6 +48,7 @@ export const KitchenManagement: React.FC<KitchenManagementProps> = ({
   const [newItemName, setNewItemName] = useState('');
   const [newItemCategory, setNewItemCategory] = useState<MenuItem['category']>('Main Course');
   const [newItemPrice, setNewItemPrice] = useState(350);
+  const [newItemImagePath, setNewItemImagePath] = useState('');
 
   // Requisition Form State
   const [isReqModalOpen, setIsReqModalOpen] = useState(false);
@@ -114,11 +117,13 @@ export const KitchenManagement: React.FC<KitchenManagementProps> = ({
       category: newItemCategory,
       price: Number(newItemPrice),
       available: true,
+      imagePath: newItemImagePath,
     };
 
     onAddMenuItem(item);
     setIsNewMenuModalOpen(false);
     setNewItemName('');
+    setNewItemImagePath('');
   };
 
   // Submit Requisition
@@ -570,6 +575,60 @@ export const KitchenManagement: React.FC<KitchenManagementProps> = ({
                   onChange={(e) => setNewItemPrice(Number(e.target.value))}
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg"
                 />
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-semibold mb-1">Item Image Upload / URL</label>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <label className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-2xs text-xs shrink-0 transition-all">
+                      <Upload className="w-4 h-4" />
+                      <span>Upload Image</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            const reader = new FileReader();
+                            reader.onloadend = () => {
+                              setNewItemImagePath(reader.result as string);
+                            };
+                            reader.readAsDataURL(file);
+                          }
+                        }}
+                      />
+                    </label>
+
+                    <input
+                      type="text"
+                      value={newItemImagePath}
+                      onChange={(e) => setNewItemImagePath(e.target.value)}
+                      placeholder="Or enter image URL / asset path..."
+                      className="flex-1 p-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden font-mono text-[11px]"
+                    />
+                  </div>
+
+                  {/* Image Preview Box */}
+                  {newItemImagePath && (
+                    <div className="relative w-20 h-20 rounded-xl overflow-hidden border border-slate-300 bg-slate-50">
+                      <img
+                        src={newItemImagePath}
+                        alt="Preview"
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setNewItemImagePath('')}
+                        className="absolute top-1 right-1 bg-slate-900/80 text-white p-0.5 rounded-full hover:bg-slate-900"
+                        title="Remove Image"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div className="pt-3 border-t flex justify-end gap-2">

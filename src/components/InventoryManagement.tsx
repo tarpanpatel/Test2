@@ -1,17 +1,19 @@
 import React, { useState } from 'react';
-import { Boxes, AlertTriangle, Plus, CheckCircle2, ArrowUpDown, X } from 'lucide-react';
+import { Boxes, AlertTriangle, Plus, CheckCircle2, ArrowUpDown, X, Upload, Image as ImageIcon } from 'lucide-react';
 import { InventoryItem } from '../types';
 
 interface InventoryManagementProps {
   inventory: InventoryItem[];
   onUpdateStock: (itemId: string, newStock: number) => void;
   onAddInventoryItem: (item: InventoryItem) => void;
+  onUpdateItemImage?: (itemId: string, imagePath: string) => void;
 }
 
 export const InventoryManagement: React.FC<InventoryManagementProps> = ({
   inventory,
   onUpdateStock,
   onAddInventoryItem,
+  onUpdateItemImage,
 }) => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [name, setName] = useState('');
@@ -19,6 +21,7 @@ export const InventoryManagement: React.FC<InventoryManagementProps> = ({
   const [currentStock, setCurrentStock] = useState(10);
   const [minThreshold, setMinThreshold] = useState(5);
   const [unit, setUnit] = useState('kg');
+  const [imagePath, setImagePath] = useState('');
 
   const handleCreateItem = (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,11 +34,13 @@ export const InventoryManagement: React.FC<InventoryManagementProps> = ({
       currentStock,
       minThreshold,
       unit,
+      imagePath,
     };
 
     onAddInventoryItem(item);
     setIsAddModalOpen(false);
     setName('');
+    setImagePath('');
   };
 
   return (
@@ -67,6 +72,7 @@ export const InventoryManagement: React.FC<InventoryManagementProps> = ({
           <table className="w-full text-left text-slate-700">
             <thead className="bg-slate-50 font-bold border-b border-slate-200 uppercase text-[11px]">
               <tr>
+                <th className="py-3 px-4">Image</th>
                 <th className="py-3 px-4">Item Name</th>
                 <th className="py-3 px-4">Category</th>
                 <th className="py-3 px-4">Current Stock Level</th>
@@ -80,6 +86,36 @@ export const InventoryManagement: React.FC<InventoryManagementProps> = ({
                 const isLow = item.currentStock <= item.minThreshold;
                 return (
                   <tr key={item.id} className="hover:bg-slate-50 transition-colors">
+                    <td className="py-3 px-4">
+                      <div className="relative group w-12 h-12 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center">
+                        {item.imagePath ? (
+                          <img src={item.imagePath} alt={item.name} className="w-full h-full object-cover" />
+                        ) : (
+                          <ImageIcon className="w-5 h-5 text-slate-400" />
+                        )}
+                        <label
+                          className="absolute inset-0 bg-slate-900/70 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                          title="Upload / Change Image"
+                        >
+                          <Upload className="w-3.5 h-3.5" />
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file && onUpdateItemImage) {
+                                const reader = new FileReader();
+                                reader.onloadend = () => {
+                                  onUpdateItemImage(item.id, reader.result as string);
+                                };
+                                reader.readAsDataURL(file);
+                              }
+                            }}
+                          />
+                        </label>
+                      </div>
+                    </td>
                     <td className="py-3 px-4 font-bold text-slate-900 text-sm">{item.name}</td>
                     <td className="py-3 px-4">
                       <span className="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded font-medium">
@@ -270,6 +306,60 @@ export const InventoryManagement: React.FC<InventoryManagementProps> = ({
                     <option value="pcs">pcs</option>
                     <option value="packets">packets</option>
                   </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-semibold mb-1">Item Image Upload / URL</label>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <label className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-2xs text-xs shrink-0 transition-all">
+                      <Upload className="w-4 h-4" />
+                      <span>Upload Image</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            const reader = new FileReader();
+                            reader.onloadend = () => {
+                              setImagePath(reader.result as string);
+                            };
+                            reader.readAsDataURL(file);
+                          }
+                        }}
+                      />
+                    </label>
+
+                    <input
+                      type="text"
+                      value={imagePath}
+                      onChange={(e) => setImagePath(e.target.value)}
+                      placeholder="Or enter image URL / path..."
+                      className="flex-1 p-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden font-mono text-[11px]"
+                    />
+                  </div>
+
+                  {/* Image Preview Box */}
+                  {imagePath && (
+                    <div className="relative w-20 h-20 rounded-xl overflow-hidden border border-slate-300 bg-slate-50">
+                      <img
+                        src={imagePath}
+                        alt="Preview"
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setImagePath('')}
+                        className="absolute top-1 right-1 bg-slate-900/80 text-white p-0.5 rounded-full hover:bg-slate-900"
+                        title="Remove Image"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
 

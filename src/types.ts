@@ -73,6 +73,7 @@ export interface InventoryItem {
   currentStock: number;
   minThreshold: number;
   unit: string;
+  imagePath?: string;
 }
 
 export interface Requisition {
@@ -117,6 +118,23 @@ export interface AuditLog {
   timestamp: string;
   user: string;
   action: string;
+}
+
+export interface PayeeEntity {
+  id: string;
+  name: string;
+  type: 'Vendor' | 'Third Party';
+  qrCodeUrl?: string;
+}
+
+export interface UserAccount {
+  id: string;
+  username: string;
+  role: 'Super Admin' | 'Admin' | 'Staff' | 'Staff Kitchen' | 'Manager' | 'Chef' | 'Front Desk';
+  passcodePin: string;
+  isFinancialHandler: boolean;
+  qrCodeUrl?: string;
+  status: 'Active' | 'Inactive';
 }
 
 export interface TelegramTemplate {

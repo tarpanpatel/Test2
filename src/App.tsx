@@ -93,6 +93,7 @@ export function App() {
   // Application Data States
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isIconOnly, setIsIconOnly] = useState(false);
 
   useEffect(() => {
     if (isDarkMode) {
@@ -219,6 +220,13 @@ export function App() {
     logAudit(`Added new inventory catalog item: ${item.name}`);
   };
 
+  const handleUpdateInventoryItemImage = (itemId: string, imagePath: string) => {
+    setInventory((prev) =>
+      prev.map((i) => (i.id === itemId ? { ...i, imagePath } : i))
+    );
+    logAudit(`Updated image for inventory catalog item ${itemId}`);
+  };
+
   const handleAddPettyCash = (entry: PettyCashEntry) => {
     setPettyCash((prev) => [entry, ...prev]);
     logAudit(`Recorded petty cash ${entry.type}: ₹${entry.amount} - ${entry.description}`);
@@ -252,14 +260,17 @@ export function App() {
   const pendingReqCount = requisitions.filter((r) => r.status === 'Pending').length;
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col font-sans text-gray-900 antialiased">
+    <div className="min-h-screen bg-gray-50 dark:bg-slate-900 flex flex-col font-sans text-gray-900 dark:text-gray-100 antialiased transition-colors">
       <Header
         activeRole={activeRole}
         setActiveRole={setActiveRole}
         stockAlertsCount={lowStockCount}
+        pendingOrdersCount={pendingOrdersCount}
         onOpenTelegramModal={() => setIsTelegramModalOpen(true)}
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
+        isIconOnly={isIconOnly}
+        onToggleIconOnly={() => setIsIconOnly(!isIconOnly)}
         isDarkMode={isDarkMode}
         onToggleDarkMode={() => setIsDarkMode(!isDarkMode)}
       />
@@ -273,6 +284,8 @@ export function App() {
         isSidebarOpen={isSidebarOpen}
         onCloseSidebar={() => setIsSidebarOpen(false)}
         onOpenTelegramModal={() => setIsTelegramModalOpen(true)}
+        isIconOnly={isIconOnly}
+        onToggleIconOnly={() => setIsIconOnly(!isIconOnly)}
       />
 
       <TelegramNotificationModal
@@ -285,7 +298,7 @@ export function App() {
       />
 
       {/* Main Flowbite Dashboard Container */}
-      <div className="lg:pl-64 pt-16 flex-1 flex flex-col min-h-screen">
+      <div className={`${isIconOnly ? 'pl-16' : 'lg:pl-64 pl-0'} pt-16 flex-1 flex flex-col min-h-screen transition-all duration-200`}>
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
 
           {activeTab === 'dashboard' && (
@@ -326,6 +339,7 @@ export function App() {
               inventory={inventory}
               onUpdateStock={handleUpdateStock}
               onAddInventoryItem={handleAddInventoryItem}
+              onUpdateItemImage={handleUpdateInventoryItemImage}
             />
           )}
 

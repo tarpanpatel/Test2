@@ -21,6 +21,7 @@ import {
   Grid,
   ListFilter,
   Image as ImageIcon,
+  Upload,
   LayoutDashboard,
   Users,
   UtensilsCrossed,
@@ -317,6 +318,50 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
                     </button>
                   </div>
 
+                  {/* Food Item Image Preview / Quick Upload */}
+                  <div className="relative group rounded-lg overflow-hidden bg-gray-50 border border-gray-200 h-28 flex items-center justify-center">
+                    {item.imagePath ? (
+                      <img
+                        src={item.imagePath}
+                        alt={item.name}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          // Hide broken image link
+                          (e.target as HTMLElement).style.display = 'none';
+                        }}
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center gap-1 text-gray-400 p-2">
+                        <ImageIcon className="w-6 h-6" />
+                        <span className="text-[10px] font-medium">No Image Uploaded</span>
+                      </div>
+                    )}
+                    
+                    {/* Quick Image Upload Overlay Button */}
+                    <label
+                      className="absolute inset-0 bg-slate-900/60 text-white flex items-center justify-center gap-1 text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer backdrop-blur-2xs"
+                      title="Upload Image for this item"
+                    >
+                      <Upload className="w-4 h-4" />
+                      <span>Upload Image</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            const reader = new FileReader();
+                            reader.onloadend = () => {
+                              onUpdateFoodItem(item.id, { imagePath: reader.result as string });
+                            };
+                            reader.readAsDataURL(file);
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+
                   <div>
                     <h4 className="font-bold text-gray-900 text-sm">{item.name}</h4>
                     <p className="text-emerald-700 font-extrabold text-sm mt-0.5">₹{item.price.toFixed(2)}</p>
@@ -564,14 +609,57 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
               </div>
 
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Image Asset Path (Optional)</label>
-                <input
-                  type="text"
-                  value={foodForm.imagePath}
-                  onChange={(e) => setFoodForm({ ...foodForm, imagePath: e.target.value })}
-                  placeholder="assets/images/item_1_123.jpg"
-                  className="w-full p-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden font-mono text-[11px]"
-                />
+                <label className="font-bold text-slate-700 block mb-1">Item Image Upload / URL</label>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <label className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-2xs text-xs shrink-0 transition-all">
+                      <Upload className="w-4 h-4" />
+                      <span>Upload Image</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            const reader = new FileReader();
+                            reader.onloadend = () => {
+                              setFoodForm({ ...foodForm, imagePath: reader.result as string });
+                            };
+                            reader.readAsDataURL(file);
+                          }
+                        }}
+                      />
+                    </label>
+
+                    <input
+                      type="text"
+                      value={foodForm.imagePath}
+                      onChange={(e) => setFoodForm({ ...foodForm, imagePath: e.target.value })}
+                      placeholder="Or enter image URL / asset path..."
+                      className="flex-1 p-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden font-mono text-[11px]"
+                    />
+                  </div>
+
+                  {/* Image Preview Box */}
+                  {foodForm.imagePath && (
+                    <div className="relative w-20 h-20 rounded-xl overflow-hidden border border-slate-300 bg-slate-50">
+                      <img
+                        src={foodForm.imagePath}
+                        alt="Preview"
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setFoodForm({ ...foodForm, imagePath: '' })}
+                        className="absolute top-1 right-1 bg-slate-900/80 text-white p-0.5 rounded-full hover:bg-slate-900"
+                        title="Remove Image"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
 
               <label className="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
